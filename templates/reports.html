@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Competitor Tracker{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4><i class="fas fa-chart-line me-2"></i>Changes Report - Last {{ days }} Days</h4>
+                <div>
+                    <div class="btn-group me-3">
+                        <a href="{{ url_for('reports', days=1) }}" class="btn btn-sm btn-outline-primary {{ 'active' if days == 1 else '' }}">24h</a>
+                        <a href="{{ url_for('reports', days=7) }}" class="btn btn-sm btn-outline-primary {{ 'active' if days == 7 else '' }}">7d</a>
+                        <a href="{{ url_for('reports', days=30) }}" class="btn btn-sm btn-outline-primary {{ 'active' if days == 30 else '' }}">30d</a>
+                    </div>
+                    {% if changes %}
+                        <div class="btn-group">
+                            <a href="{{ url_for('export_report', format='csv', days=days) }}" class="btn btn-success btn-sm">
+                                <i class="fas fa-download me-1"></i>CSV
+                            </a>
+                            <button class="btn btn-danger btn-sm" onclick="alert('PDF export coming soon!');">
+                                <i class="fas fa-file-pdf me-1"></i>PDF
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% if changes %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>{{ changes|length }}</strong> changes detected in the last {{ days }} days.
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Competitor</th>
+                                    <th>URL</th>
+                                    <th>Field Changed</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for change in changes %}
+                                <tr>
+                                    <td>
+                                        <small class="text-muted">{{ change[5] if change|length > 5 else 'N/A' }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ change if change|length > 0 else 'N/A' }}</strong>
+                                    </td>
+                                    <td>
+                                        <div style="max-width: 250px;">
+                                            <small>
+                                                <a href="{{ change[1] if change|length > 1 else '#' }}" target="_blank" class="text-decoration-none">
+                                                    {% if change|length > 1 and change[1] %}
+                                                        {{ change[1][:50] }}{% if change[1]|length > 50 %}...{% endif %}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </a>
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ change[2] if change|length > 2 else 'N/A' }}</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-info" onclick="showChangeDetails({{ loop.index0 }});">
+                                            <i class="fas fa-eye"></i> View Change
+                                        </button>
+                                        {% if change|length > 1 and change[1] %}
+                                            <a href="{{ change[1] }}" target="_blank" class="btn btn-sm btn-outline-primary ms-1">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                        {% endif %}
+                                        
+                                        <!-- Hidden change data for modal -->
+                                        <div id="change-data-{{ loop.index0 }}" style="display: none;">
+                                            <div class="change-details">
+                                                <h6>Field: <span class="badge bg-primary">{{ change[2] if change|length > 2 else 'N/A' }}</span></h6>
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6 class="text-danger">Previous Content:</h6>
+                                                        <div class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;">
+                                                            <small style="white-space: pre-wrap;">
+                                                                {% if change|length > 3 and change[3] %}
+                                                                    {{ change[17][:500] }}{% if change[17]|length > 500 %}...[truncated]{% endif %}
+                                                                {% else %}
+                                                                    No previous content
+                                                                {% endif %}
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6 class="text-success">New Content:</h6>
+                                                        <div class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;">
+                                                            <small style="white-space: pre-wrap;">
+                                                                {% if change|length > 4 and change[4] %}
+                                                                    {{ change[18][:500] }}{% if change[18]|length > 500 %}...[truncated]{% endif %}
+                                                                {% else %}
+                                                                    No new content
+                                                                {% endif %}
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-3">
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-clock me-1"></i>
+                                                        Changed on: {{ change[5] if change|length > 5 else 'Unknown date' }}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No changes detected in the last {{ days }} days</h5>
+                        <p class="text-muted">Your competitors haven't made significant content changes recently.</p>
+                        <div class="mt-4">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary me-2">
+                                <i class="fas fa-tachometer-alt me-1"></i>Go to Dashboard
+                            </a>
+                            <a href="{{ url_for('crawl_now') }}" class="btn btn-success">
+                                <i class="fas fa-sync-alt me-1"></i>Run Crawl Now
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Details Modal -->
+<div class="modal fade" id="changeModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exchange-alt me-2"></i>Content Change Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="changeModalBody">
+                <!-- Change content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showChangeDetails(index) {
+    var changeData = document.getElementById('change-data-' + index);
+    if (changeData) {
+        var content = changeData.innerHTML;
+        document.getElementById('changeModalBody').innerHTML = content;
+        
+        var modal = new bootstrap.Modal(document.getElementById('changeModal'));
+        modal.show();
+    }
+}
+</script>
+{% endblock %}

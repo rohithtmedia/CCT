@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1>
+            <button onclick="crawlNow()" class="btn btn-crawl btn-lg text-white">
+                <i class="fas fa-sync-alt me-2"></i>Crawl Now
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card card-stats bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="card-title">{{ stats.total_competitors }}</h3>
+                        <p class="card-text">Competitors</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-building fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-stats bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="card-title">{{ stats.total_urls }}</h3>
+                        <p class="card-text">URLs Tracked</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-link fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-stats bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="card-title">{{ stats.recent_changes }}</h3>
+                        <p class="card-text">Recent Changes</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exchange-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Competitors List -->
+<!-- Replace the competitors section in your index.html with this: -->
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-users me-2"></i>Competitors</h5>
+            </div>
+            <div class="card-body">
+                {% if competitors %}
+                    {% for competitor_name, competitor_data in competitors.items() %}
+                        <div class="card competitor-card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title">{{ competitor_name }}</h6>
+                                        <p class="text-muted mb-2">{{ competitor_data.total_urls }} URLs tracked</p>
+                                    </div>
+                                    <div>
+                                        <a href="{{ url_for('view_competitor_data', competitor_name=competitor_name) }}" 
+                                           class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View Data
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    {% for url_data in competitor_data.urls %}
+                                        <div class="col-md-6 mb-2">
+                                            <small class="text-truncate d-block">
+                                                <i class="fas fa-globe me-1"></i>
+                                                <a href="{{ url_data.url }}" target="_blank" class="me-2">{{ url_data.url }}</a>
+                                                <a href="{{ url_for('url_history', url_id=url_data.id) }}" 
+                                                   class="text-info" title="View crawl history">
+                                                    <i class="fas fa-history"></i>
+                                                </a>
+                                            </small>
+                                            <small class="text-muted">Every {{ url_data.frequency }}h</small>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No competitors added yet.</p>
+                        <a href="{{ url_for('add_competitor_form') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add Your First Competitor
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Changes section remains the same -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-clock me-2"></i>Recent Changes</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if recent_changes %}
+                    {% for change in recent_changes[:5] %}
+                        <div class="change-item">
+                            <strong>{{ change[0] }}</strong>
+                            <br>
+                            <small class="text-muted">{{ change[12] }} changed</small>
+                            <br>
+                            <small class="text-info">{{ change[13] }}</small>
+                        </div>
+                    {% endfor %}
+                    {% if recent_changes|length > 5 %}
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-primary">View All Changes</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No recent changes detected.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-clock me-2"></i>Recent Changes</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if recent_changes %}
+                    {% for change in recent_changes[:5] %}
+                        <div class="change-item">
+                            <strong>{{ change[0] }}</strong>
+                            <br>
+                            <small class="text-muted">{{ change[1] }} changed</small>
+                            <br>
+                            <small class="text-info">{{ change[4] }}</small>
+                        </div>
+                    {% endfor %}
+                    {% if recent_changes|length > 5 %}
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-primary">View All Changes</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No recent changes detected.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function crawlNow() {
+    if (confirm('Start crawling all competitor URLs now? This may take a few minutes.')) {
+        window.location.href = '{{ url_for("crawl_now") }}';
+    }
+}
+</script>
+{% endblock %}

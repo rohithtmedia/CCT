@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Add Competitor - Competitor Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-plus me-2"></i>Add New Competitor</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="competitor_name" class="form-label">Competitor Name *</label>
+                        <input type="text" class="form-control" id="competitor_name" name="competitor_name" 
+                               placeholder="e.g., Competitor A, Acme Corp" required>
+                        <small class="form-text text-muted">Choose a recognizable name for this competitor</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="urls" class="form-label">URLs to Track *</label>
+                        <textarea class="form-control" id="urls" name="urls" rows="6" 
+                                  placeholder="https://competitor1.com&#10;https://competitor1.com/about&#10;https://competitor1.com/services&#10;https://competitor1.com/blog" required></textarea>
+                        <small class="form-text text-muted">Enter one URL per line. Must start with http:// or https://</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="crawl_frequency" class="form-label">Crawl Frequency</label>
+                        <select class="form-select" id="crawl_frequency" name="crawl_frequency">
+                            <option value="0.083">Every 5 minutes (testing)</option>
+                            <option value="1">Every 1 hour</option>
+                            <option value="6">Every 6 hours</option>
+                            <option value="24" selected>Every 24 hours (recommended)</option>
+                            <option value="168">Every week</option>
+                        </select>
+                        <small class="form-text text-muted">How often should we check for changes?</small>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Add Competitor
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-lightbulb me-2"></i>Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>Track key pages like homepage, about, services, and important product pages</li>
+                    <li>Use 5-minute frequency for testing, then switch to 24 hours for production</li>
+                    <li>Make sure URLs are publicly accessible (not behind login)</li>
+                    <li>Start with 3-4 URLs per competitor to avoid overwhelming data</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

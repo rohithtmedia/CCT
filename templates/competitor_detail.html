@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}{{ competitor_name }} - Crawl Data{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="fas fa-building me-2"></i>{{ competitor_name }}</h1>
+                <p class="text-muted">Latest crawl data for all tracked URLs</p>
+            </div>
+            <div>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary me-2">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <button onclick="crawlCompetitor('{{ competitor_name }}')" class="btn btn-primary">
+                    <i class="fas fa-sync-alt me-1"></i>Crawl Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if crawl_data %}
+    {% for data in crawl_data %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">
+                            <i class="fas fa-globe me-2"></i>
+                            <a href="{{ data.url }}" target="_blank">{{ data.url }}</a>
+                        </h6>
+                        <small class="text-muted">
+                            Last crawled: {{ data.crawl_data[2] if data.crawl_data else 'Never' }}
+                        </small>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('url_history', url_id=data.url_id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-history me-1"></i>View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            {% if data.crawl_data %}
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Title -->
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-heading me-2"></i>Title</h6>
+                            <div class="bg-light p-2 rounded">
+                                <small>{{ data.crawl_data[3] or 'No title found' }}</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Meta Description -->
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-align-left me-2"></i>Meta Description</h6>
+                            <div class="bg-light p-2 rounded">
+                                <small>{{ data.crawl_data[4] or 'No meta description found' }}</small>
+                            </div>
+                        </div>
+                        
+                        <!-- H1 Tag -->
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-h-square me-2"></i>H1 Tag</h6>
+                            <div class="bg-light p-2 rounded">
+                                <small>{{ data.crawl_data[5] or 'No H1 found' }}</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Status -->
+                        <div class="col-md-6 mb-3">
+                            <h6><i class="fas fa-check-circle me-2"></i>Status</h6>
+                            <div class="bg-light p-2 rounded">
+                                <span class="badge bg-{{ 'success' if data.crawl_data[10] == 200 else 'danger' }}">
+                                    HTTP {{ data.crawl_data[7] }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- H2 Tags -->
+                        <div class="col-md-12 mb-3">
+                            <h6><i class="fas fa-list me-2"></i>H2 Tags</h6>
+                            <div class="bg-light p-2 rounded">
+                                {% if data.crawl_data[6] %}
+                                    {% set h2_tags = data.crawl_data[14] | from_json %}
+                                    {% if h2_tags %}
+                                        <ul class="mb-0">
+                                            {% for h2 in h2_tags[:5] %}
+                                                <li><small>{{ h2 }}</small></li>
+                                            {% endfor %}
+                                            {% if h2_tags|length > 5 %}
+                                                <li><small><em>... and {{ h2_tags|length - 5 }} more</em></small></li>
+                                            {% endif %}
+                                        </ul>
+                                    {% else %}
+                                        <small>No H2 tags found</small>
+                                    {% endif %}
+                                {% else %}
+                                    <small>No H2 tags found</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Body Content Preview -->
+                        <div class="col-md-12 mb-3">
+                            <h6><i class="fas fa-file-text me-2"></i>Content Preview</h6>
+                            <div class="bg-light p-2 rounded" style="max-height: 150px; overflow-y: auto;">
+                                <small>{{ data.crawl_data[7][:500] if data.crawl_data[15] else 'No content found' }}{% if data.crawl_data[15] and data.crawl_data[15]|length > 500 %}...{% endif %}</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Canonical URL and Schema (if available) -->
+                        {% if data.crawl_data[10] or data.crawl_data[16] %}
+                            <div class="col-md-12">
+                                <div class="accordion" id="accordion{{ loop.index }}">
+                                    {% if data.crawl_data[10] %}
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#canonical{{ loop.index }}">
+                                                    <i class="fas fa-link me-2"></i>Canonical URL
+                                                </button>
+                                            </h2>
+                                            <div id="canonical{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#accordion{{ loop.index }}">
+                                                <div class="accordion-body">
+                                                    <small>{{ data.crawl_data[8] }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    {% if data.crawl_data[9] %}
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#schema{{ loop.index }}">
+                                                    <i class="fas fa-code me-2"></i>Schema Markup
+                                                </button>
+                                            </h2>
+                                            <div id="schema{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#accordion{{ loop.index }}">
+                                                <div class="accordion-body">
+                                                    <pre><small>{{ data.crawl_data[9] }}</small></pre>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                    <p class="text-muted">No crawl data available yet. Try crawling this URL first.</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No URLs found for {{ competitor_name }}</h5>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function crawlCompetitor(competitorName) {
+    if (confirm(`Crawl all URLs for ${competitorName}?`)) {
+        window.location.href = '{{ url_for("crawl_now") }}';
+    }
+}
+</script>
+{% endblock %}
