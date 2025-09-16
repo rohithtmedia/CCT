@@ -189,12 +189,21 @@ def detect_changes(url_id, crawl_id, last_crawl, current_data):
     changes_detected = 0
     
     for col_index, (field_name, data_key) in field_mapping.items():
-        old_value = last_crawl[col_index] if len(last_crawl) > col_index else None
-        new_value = current_data.get(data_key)
+        # Safe access to old value with proper bounds checking
+        old_value = last_crawl[col_index] if len(last_crawl) > col_index else ""
+        new_value = current_data.get(data_key, "")
+        
+        # Convert None to empty string to avoid N/A issues
+        if old_value is None:
+            old_value = ""
+        if new_value is None:
+            new_value = ""
         
         if has_significant_change(old_value, new_value, field_name):
-            tracker.db.log_change(url_id, crawl_id, field_name, old_value, new_value)
-            changes_detected += 1
+            # Only log if we actually have meaningful content in new_value
+            if new_value.strip():  # Only log if new value is not empty
+                tracker.db.log_change(url_id, crawl_id, field_name, old_value, new_value)
+                changes_detected += 1
     
     return changes_detected
 
@@ -212,6 +221,12 @@ def has_significant_change(old_value, new_value, field_type):
     if old_str == new_str:
         return False
     
+    # If either is empty, it's a change
+    if not old_str and new_str:
+        return True
+    if old_str and not new_str:
+        return True
+    
     if field_type == 'body_content':
         if len(old_str) == 0 and len(new_str) == 0:
             return False
@@ -221,6 +236,7 @@ def has_significant_change(old_value, new_value, field_type):
     
     # For other fields, exact comparison
     return old_str != new_str
+
 
 @app.route('/reports')
 def reports():
@@ -371,7 +387,6 @@ def url_comparison(url_id):
         # Debug: Print the tuple length to verify
         if crawl_history:
             print(f"Debug - Crawl history tuple length: {len(crawl_history[0])}")
-            print(f"Debug - First tuple: {crawl_history}")
         
         return render_template('url_comparison.html',
                              url_info=url_info,

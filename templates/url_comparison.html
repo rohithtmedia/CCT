@@ -10,7 +10,7 @@
                 <h2><i class="fas fa-exchange-alt me-2"></i>Content Changes Comparison</h2>
                 <p class="text-muted mb-1">
                     <strong>Competitor:</strong> {{ url_info[1] }}<br>
-                    <strong>URL:</strong> <a href="{{ url_info }}" target="_blank">{{ url_info }}</a>
+                    <strong>URL:</strong> <a href="{{ url_info[0] }}" target="_blank">{{ url_info[0] }}</a>
                 </p>
             </div>
             <a href="{{ url_for('url_history', url_id=url_info[2]) }}" class="btn btn-secondary">
@@ -47,10 +47,10 @@
                                 <tr>
                                     <td><strong><i class="fas fa-heading me-1"></i>Title</strong></td>
                                     {% for crawl in crawl_history[:5] %}
-                                        {% set current_title = crawl[3] if crawl|length > 3 else 'N/A' %}
+                                        {% set current_title = crawl[3] if crawl|length > 3 else 'No Title' %}
                                         {% if loop.index > 1 %}
                                             {% set previous_crawl = crawl_history[loop.index0 - 1] %}
-                                            {% set previous_title = previous_crawl[21] if previous_crawl|length > 3 else 'N/A' %}
+                                            {% set previous_title = previous_crawl[3] if previous_crawl|length > 3 else 'No Title' %}
                                             {% set is_changed = (current_title != previous_title) %}
                                         {% else %}
                                             {% set is_changed = false %}
@@ -68,10 +68,10 @@
                                 <tr>
                                     <td><strong><i class="fas fa-align-left me-1"></i>Meta Description</strong></td>
                                     {% for crawl in crawl_history[:5] %}
-                                        {% set current_desc = crawl[4] if crawl|length > 4 else 'N/A' %}
+                                        {% set current_desc = crawl[4] if crawl|length > 4 else 'No Description' %}
                                         {% if loop.index > 1 %}
                                             {% set previous_crawl = crawl_history[loop.index0 - 1] %}
-                                            {% set previous_desc = previous_crawl[22] if previous_crawl|length > 4 else 'N/A' %}
+                                            {% set previous_desc = previous_crawl[4] if previous_crawl|length > 4 else 'No Description' %}
                                             {% set is_changed = (current_desc != previous_desc) %}
                                         {% else %}
                                             {% set is_changed = false %}
@@ -85,14 +85,35 @@
                                     {% endfor %}
                                 </tr>
                                 
+                                <!-- H1 Row -->
+                                <tr>
+                                    <td><strong><i class="fas fa-h-square me-1"></i>H1 Tag</strong></td>
+                                    {% for crawl in crawl_history[:5] %}
+                                        {% set current_h1 = crawl[5] if crawl|length > 5 else 'No H1' %}
+                                        {% if loop.index > 1 %}
+                                            {% set previous_crawl = crawl_history[loop.index0 - 1] %}
+                                            {% set previous_h1 = previous_crawl[5] if previous_crawl|length > 5 else 'No H1' %}
+                                            {% set is_changed = (current_h1 != previous_h1) %}
+                                        {% else %}
+                                            {% set is_changed = false %}
+                                        {% endif %}
+                                        <td class="{% if is_changed %}bg-warning{% endif %}">
+                                            <small>{{ current_h1[:100] }}{% if current_h1|length > 100 %}...{% endif %}</small>
+                                            {% if is_changed %}
+                                                <br><span class="badge bg-danger">CHANGED</span>
+                                            {% endif %}
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                                
                                 <!-- Body Content Row -->
                                 <tr>
                                     <td><strong><i class="fas fa-file-text me-1"></i>Body Content</strong></td>
                                     {% for crawl in crawl_history[:5] %}
-                                        {% set current_body = crawl[7] if crawl|length > 7 else 'N/A' %}
+                                        {% set current_body = crawl[7] if crawl|length > 7 else 'No Content' %}
                                         {% if loop.index > 1 %}
                                             {% set previous_crawl = crawl_history[loop.index0 - 1] %}
-                                            {% set previous_body = previous_crawl[23] if previous_crawl|length > 7 else 'N/A' %}
+                                            {% set previous_body = previous_crawl[7] if previous_crawl|length > 7 else 'No Content' %}
                                             {% set is_changed = (current_body != previous_body) %}
                                         {% else %}
                                             {% set is_changed = false %}
